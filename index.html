@@ -1,454 +1,412 @@
 <!DOCTYPE html>
-<html lang="vi" class="scroll-smooth">
+<html lang="vi">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Nhóm 5: Giải Pháp Tài Chính Thông Minh</title>
-    
-    <link rel="preconnect" href="https://fonts.googleapis.com">
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@300;400;500;600;700&display=swap" rel="stylesheet">
-    
-    <script src="https://cdn.tailwindcss.com"></script>
-    <script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/3.9.1/chart.min.js"></script>
-
-    <script>
-        tailwind.config = {
-            theme: {
-                fontFamily: {
-                    sans: ['"Be Vietnam Pro"', 'sans-serif'],
-                },
-                extend: {
-                    colors: {
-                        primary: '#4F46E5', // Indigo 600
-                        secondary: '#0EA5E9', // Sky 500
-                        accent: '#10B981', // Emerald 500
-                    },
-                    boxShadow: {
-                        'soft': '0 20px 25px -5px rgba(0, 0, 0, 0.05), 0 10px 10px -5px rgba(0, 0, 0, 0.01)',
-                        'glow': '0 0 15px rgba(79, 70, 229, 0.3)',
-                    }
-                }
-            }
-        }
-    </script>
+    <title>Quản Lý Chi Tiêu Sinh Viên 3.0</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Poppins:wght@300;400;500;600;700&display=swap" rel="stylesheet">
 
     <style>
-        /* Custom Styles */
+        :root {
+            /* Bảng màu */
+            --primary-color: #4a90e2; 
+            --primary-dark: #357abd;
+            
+            /* Màu trạng thái XANH LÁ (An toàn) */
+            --success-color: #27ae60;
+            --success-bg: #eafaf1;
+            
+            /* Màu trạng thái ĐỎ (Cảnh báo) */
+            --alert-color: #e74c3c;
+            --alert-bg: #fdedec;
+            
+            --bg-color: #f0f2f5;
+            --card-bg: #ffffff;
+            --text-color: #2c3e50;
+            --text-light: #7f8c8d;
+            --shadow: 0 4px 15px rgba(0,0,0,0.08);
+            --shadow-hover: 0 8px 25px rgba(0,0,0,0.12);
+        }
+
         body {
-            background-color: #F8FAFC;
-            background-image: radial-gradient(circle at 10% 20%, rgba(79, 70, 229, 0.05) 0%, transparent 20%),
-                              radial-gradient(circle at 90% 80%, rgba(14, 165, 233, 0.05) 0%, transparent 20%);
-        }
-        
-        .glass-panel {
-            background: rgba(255, 255, 255, 0.7);
-            backdrop-filter: blur(12px);
-            -webkit-backdrop-filter: blur(12px);
-            border: 1px solid rgba(255, 255, 255, 0.5);
+            font-family: 'Poppins', sans-serif;
+            background-color: var(--bg-color);
+            background-image: linear-gradient(135deg, #f0f2f5 0%, #dfe4ea 100%);
+            color: var(--text-color);
+            margin: 0;
+            padding: 0;
+            display: flex;
+            flex-direction: column;
+            min-height: 100vh;
         }
 
-        .chart-container {
+        header {
+            background: linear-gradient(to right, var(--primary-color), #6a5acd);
+            color: white;
+            padding: 25px 20px;
+            text-align: center;
+            box-shadow: var(--shadow);
+        }
+
+        header h1 {
+            margin: 0;
+            font-weight: 700;
+            font-size: 1.8rem;
+            letter-spacing: 1px;
+        }
+
+        header i { margin-right: 10px; color: #ffd700; }
+
+        .container {
+            max-width: 1100px;
+            margin: 30px auto;
+            padding: 0 20px;
+            flex: 1;
+        }
+
+        /* Input Section */
+        .input-section {
+            background: var(--card-bg);
+            padding: 25px;
+            border-radius: 12px;
+            box-shadow: var(--shadow);
+            margin-bottom: 30px;
+            display: flex;
+            flex-wrap: wrap;
+            gap: 25px;
+            align-items: flex-end;
+            justify-content: space-between;
+            border-left: 5px solid var(--primary-color);
+        }
+
+        .form-group { flex: 1; min-width: 280px; }
+
+        label {
+            display: block; margin-bottom: 10px;
+            font-weight: 600; color: var(--text-color);
+        }
+        label i { margin-right: 8px; color: var(--primary-color); }
+
+        input[type="number"], select {
+            width: 100%; padding: 12px 15px;
+            border: 2px solid #eee; border-radius: 8px;
+            font-size: 16px; font-family: 'Poppins', sans-serif;
+            box-sizing: border-box; transition: border-color 0.3s;
+        }
+        input[type="number"]:focus, select:focus {
+            outline: none; border-color: var(--primary-color);
+        }
+
+        /* Budget Grid */
+        .budget-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(320px, 1fr));
+            gap: 25px;
+        }
+
+        .budget-card {
+            background: var(--card-bg);
+            border-radius: 15px;
+            box-shadow: var(--shadow);
+            padding: 25px;
+            transition: all 0.3s ease;
             position: relative;
-            width: 100%;
-            height: 350px;
+            overflow: hidden;
+            border-top: 4px solid #ddd; /* Màu mặc định khi chưa có tiền */
         }
 
-        /* Input Number Customization */
-        input[type=number]::-webkit-inner-spin-button, 
-        input[type=number]::-webkit-outer-spin-button { 
-            -webkit-appearance: none; 
-            margin: 0; 
+        .budget-card:hover { transform: translateY(-5px); box-shadow: var(--shadow-hover); }
+
+        /* Thanh trang trí trên đầu thẻ */
+        .budget-card::before {
+            content: ''; position: absolute;
+            top: 0; left: 0; right: 0; height: 4px;
+            transition: background 0.3s;
         }
+
+        /* --- TRẠNG THÁI SUCCESS (Xanh lá) --- */
+        .budget-card.success {
+            background-color: var(--success-bg);
+            border-top-color: var(--success-color);
+        }
+        .budget-card.success::before { background: var(--success-color); }
+        .budget-card.success .category-icon {
+            color: var(--success-color);
+            background: rgba(39, 174, 96, 0.15);
+        }
+
+        /* --- TRẠNG THÁI WARNING (Đỏ) --- */
+        .budget-card.warning {
+            background-color: var(--alert-bg);
+            border-top-color: var(--alert-color);
+        }
+        .budget-card.warning::before { background: var(--alert-color); }
+        .budget-card.warning .category-icon {
+            color: var(--alert-color);
+            background: rgba(231, 76, 60, 0.15);
+        }
+
+        .card-header {
+            display: flex; justify-content: space-between;
+            align-items: center; margin-bottom: 20px;
+            padding-bottom: 15px; border-bottom: 2px dashed rgba(0,0,0,0.05);
+        }
+
+        .card-title-wrapper { display: flex; align-items: center; }
+
+        .category-icon {
+            display: inline-flex; align-items: center; justify-content: center;
+            width: 40px; height: 40px;
+            background: #eee; color: #666; /* Mặc định */
+            border-radius: 50%; margin-right: 12px; font-size: 1.2rem;
+            transition: all 0.3s;
+        }
+
+        .card-header h3 { margin: 0; font-size: 1.1rem; font-weight: 600; }
+
+        .limit-info { font-size: 0.85rem; color: var(--text-light); text-align: right; }
+        .limit-amount { display: block; font-weight: 700; color: var(--text-color); font-size: 1.1rem; }
+
+        /* Expense List */
+        .expense-list {
+            list-style: none; padding: 0; margin: 0 0 20px 0;
+            max-height: 250px; overflow-y: auto;
+        }
+        .expense-list::-webkit-scrollbar { width: 6px; }
+        .expense-list::-webkit-scrollbar-thumb { background-color: #ccc; border-radius: 10px; }
+
+        .expense-item {
+            display: flex; gap: 10px; margin-bottom: 10px;
+            animation: fadeIn 0.3s ease-in-out;
+        }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        .expense-item input {
+            padding: 8px 12px; border: 1px solid #ddd;
+            border-radius: 6px; font-size: 14px;
+        }
+        .expense-item input[type="text"] { flex: 2; }
+        .expense-item input[type="number"] { flex: 1; }
+
+        .btn-add {
+            background: white; border: 2px dashed #bbb;
+            width: 100%; padding: 10px; color: #666;
+            font-weight: 600; cursor: pointer; border-radius: 8px;
+            transition: all 0.3s; font-family: 'Poppins', sans-serif;
+        }
+        .btn-add:hover { background: rgba(0,0,0,0.02); border-color: #999; }
         
-        .transition-all-300 {
-            transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
+        /* Màu nút thay đổi theo trạng thái thẻ */
+        .budget-card.success .btn-add { border-color: var(--success-color); color: var(--success-color); }
+        .budget-card.success .btn-add:hover { background: rgba(39, 174, 96, 0.1); }
+        
+        .budget-card.warning .btn-add { border-color: var(--alert-color); color: var(--alert-color); }
+        .budget-card.warning .btn-add:hover { background: rgba(231, 76, 60, 0.1); }
+
+        .card-footer {
+            margin-top: 20px; padding-top: 15px;
+            border-top: 2px dashed rgba(0,0,0,0.05);
+        }
+
+        .total-row {
+            display: flex; justify-content: space-between;
+            font-weight: 600; margin-bottom: 5px; font-size: 1.05rem;
+        }
+
+        .status-msg { font-size: 0.9rem; text-align: right; min-height: 1.4em; font-weight: 500; }
+        
+        /* Text Status Colors */
+        .success-text { color: var(--success-color); display: flex; align-items: center; justify-content: flex-end; }
+        .warning-text { color: var(--alert-color); display: flex; align-items: center; justify-content: flex-end; }
+        .success-text i, .warning-text i { margin-right: 5px; }
+
+        footer {
+            background: #2c3e50; color: #bdc3c7;
+            text-align: center; padding: 20px;
+            font-size: 0.9rem; margin-top: auto; letter-spacing: 1px;
         }
     </style>
 </head>
-<body class="text-slate-600 antialiased selection:bg-indigo-100 selection:text-indigo-700">
+<body>
 
-    <nav class="fixed w-full z-50 transition-all duration-300 glass-panel border-b border-white/50 shadow-sm">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="flex justify-between h-16 items-center">
-                <div class="flex items-center gap-2">
-                    <div class="w-8 h-8 rounded-lg bg-gradient-to-br from-primary to-secondary flex items-center justify-center text-white font-bold text-sm shadow-glow">
-                        N5
-                    </div>
-                    <span class="text-xl font-bold bg-clip-text text-transparent bg-gradient-to-r from-primary to-secondary">
-                        DCT25A
-                    </span>
-                </div>
-                <div class="hidden md:flex space-x-8 items-center">
-                    <button onclick="scrollToSection('reality')" class="text-slate-500 hover:text-primary font-medium transition-colors">Thực trạng</button>
-                    <button onclick="scrollToSection('framework')" class="text-slate-500 hover:text-primary font-medium transition-colors">Phương pháp</button>
-                    <button onclick="scrollToSection('solutions')" class="px-5 py-2.5 rounded-full bg-slate-900 text-white font-medium hover:bg-primary hover:shadow-glow transition-all-300 transform hover:-translate-y-0.5">
-                        Tính Ngân Sách
-                    </button>
-                </div>
-            </div>
-        </div>
-    </nav>
+<header>
+    <h1><i class="fa-solid fa-coins"></i> QUẢN LÍ CHI TIÊU SINH VIÊN</h1>
+</header>
 
-    <header class="relative pt-32 pb-20 lg:pt-40 lg:pb-28 overflow-hidden">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center relative z-10">
-            <span class="inline-block py-1 px-3 rounded-full bg-indigo-50 text-primary text-xs font-bold tracking-wide mb-6 border border-indigo-100 uppercase">
-                Giải pháp tài chính sinh viên
-            </span>
-            <h1 class="text-4xl sm:text-6xl font-extrabold text-slate-900 mb-6 tracking-tight leading-tight">
-                Quản Lý Chi Tiêu <br/>
-                <span class="bg-clip-text text-transparent bg-gradient-to-r from-primary via-secondary to-primary bg-300% animate-gradient">
-                    Kiến Tạo Tương Lai
-                </span>
-            </h1>
-            <p class="max-w-2xl mx-auto text-lg text-slate-500 mb-10 leading-relaxed">
-                Đừng để cuối tháng phải ăn mì tôm. Hãy để Nhóm 5 DCT25A giúp bạn làm chủ ví tiền với các công thức tài chính đã được chứng minh hiệu quả.
-            </p>
-            <div class="flex flex-col sm:flex-row justify-center gap-4">
-                <button onclick="scrollToSection('solutions')" class="px-8 py-4 rounded-xl bg-primary text-white font-bold shadow-glow hover:bg-indigo-700 transition-all-300 transform hover:-translate-y-1 flex items-center justify-center gap-2">
-                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 7h6m0 10v-3m-3 3h.01M9 17h.01M9 14h.01M12 14h.01M15 11h.01M12 11h.01M9 11h.01M7 21h10a2 2 0 002-2V5a2 2 0 00-2-2H7a2 2 0 00-2 2v14a2 2 0 002 2z"></path></svg>
-                    Bắt đầu tính toán
-                </button>
-                <button onclick="scrollToSection('reality')" class="px-8 py-4 rounded-xl bg-white border border-slate-200 text-slate-700 font-bold hover:bg-slate-50 hover:border-slate-300 transition-all-300 shadow-sm">
-                    Tìm hiểu thực trạng
-                </button>
-            </div>
+<div class="container">
+    <div class="input-section">
+        <div class="form-group">
+            <label for="totalIncome"><i class="fa-solid fa-money-bill-wave"></i> Tổng thu nhập tháng này (VNĐ):</label>
+            <input type="number" id="totalIncome" placeholder="VD: 5000000" oninput="calculateBudget()">
         </div>
+        <div class="form-group">
+            <label for="methodSelect"><i class="fa-solid fa-sliders"></i> Chọn phương pháp quản lý:</label>
+            <select id="methodSelect" onchange="changeMethod()">
+                <option value="503020">Phương pháp 50/30/20 (Cơ bản)</option>
+                <option value="6jars">Phương pháp 6 Chiếc Lọ JARS (Chi tiết)</option>
+            </select>
+        </div>
+    </div>
+
+    <div id="budgetContainer" class="budget-grid">
+        </div>
+</div>
+
+<footer>
+    ©NHÓM 5 - DCT25A
+</footer>
+
+<script>
+    const methods = {
+        "503020": [
+            { id: "needs", name: "Nhu cầu thiết yếu (50%)", percent: 0.5, icon: "fa-solid fa-house-chimney" },
+            { id: "wants", name: "Mong muốn cá nhân (30%)", percent: 0.3, icon: "fa-solid fa-cart-shopping" },
+            { id: "savings", name: "Tiết kiệm / Trả nợ (20%)", percent: 0.2, icon: "fa-solid fa-piggy-bank" }
+        ],
+        "6jars": [
+            { id: "nec", name: "Thiết yếu (NEC - 55%)", percent: 0.55, icon: "fa-solid fa-basket-shopping" },
+            { id: "lts", name: "Tiết kiệm dài hạn (LTS - 10%)", percent: 0.1, icon: "fa-solid fa-vault" },
+            { id: "edu", name: "Giáo dục (EDU - 10%)", percent: 0.1, icon: "fa-solid fa-graduation-cap" },
+            { id: "play", name: "Hưởng thụ (PLAY - 10%)", percent: 0.1, icon: "fa-solid fa-gamepad" },
+            { id: "ffa", name: "Tự do tài chính (FFA - 10%)", percent: 0.1, icon: "fa-solid fa-chart-line" },
+            { id: "give", name: "Từ thiện (GIVE - 5%)", percent: 0.05, icon: "fa-solid fa-hand-holding-heart" }
+        ]
+    };
+
+    let currentMethod = "503020";
+    let expensesData = {};
+
+    function init() {
+        changeMethod();
+    }
+
+    function changeMethod() {
+        currentMethod = document.getElementById("methodSelect").value;
+        const container = document.getElementById("budgetContainer");
+        container.innerHTML = "";
+        expensesData = {}; 
+
+        const categories = methods[currentMethod];
         
-        <div class="absolute top-0 left-1/2 -translate-x-1/2 w-full h-full overflow-hidden -z-10 pointer-events-none">
-            <div class="absolute top-20 left-10 w-64 h-64 bg-purple-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob"></div>
-            <div class="absolute top-20 right-10 w-64 h-64 bg-cyan-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-2000"></div>
-            <div class="absolute -bottom-32 left-1/2 w-64 h-64 bg-indigo-200 rounded-full mix-blend-multiply filter blur-3xl opacity-30 animate-blob animation-delay-4000"></div>
-        </div>
-    </header>
-
-    <section id="reality" class="py-20 bg-white relative">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="grid grid-cols-1 lg:grid-cols-2 gap-12 items-center">
-                <div>
-                    <h2 class="text-3xl font-bold text-slate-900 mb-6">Tại sao sinh viên luôn <span class="text-rose-500">hết tiền?</span></h2>
-                    <p class="text-slate-600 mb-6 text-lg leading-relaxed">
-                        Khảo sát thực tế cho thấy phần lớn sinh viên rơi vào bẫy chi tiêu không kiểm soát. Việc mua sắm theo cảm hứng và những buổi tụ tập không kế hoạch là nguyên nhân hàng đầu.
-                    </p>
-                    <ul class="space-y-4">
-                        <li class="flex items-center gap-3">
-                            <div class="w-2 h-2 rounded-full bg-rose-500"></div>
-                            <span class="font-medium text-slate-700">75% Chi tiêu ngẫu hứng</span>
-                        </li>
-                        <li class="flex items-center gap-3">
-                            <div class="w-2 h-2 rounded-full bg-orange-500"></div>
-                            <span class="font-medium text-slate-700">65% Ăn uống tụ tập quá đà</span>
-                        </li>
-                        <li class="flex items-center gap-3">
-                            <div class="w-2 h-2 rounded-full bg-primary"></div>
-                            <span class="font-medium text-slate-700">60% Không ghi chép tài chính</span>
-                        </li>
-                    </ul>
-                </div>
-                <div class="bg-slate-50 p-6 rounded-2xl border border-slate-100 shadow-soft">
-                    <canvas id="realityChart"></canvas>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section id="solutions" class="py-20 bg-slate-50">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <div class="text-center mb-16">
-                <span class="text-primary font-bold tracking-wider uppercase text-xs bg-indigo-50 px-3 py-1 rounded-full border border-indigo-100">Công cụ hỗ trợ</span>
-                <h2 class="text-3xl md:text-4xl font-bold text-slate-900 mt-4 mb-4">Hoạch Định Ngân Sách</h2>
-                <p class="text-slate-500 max-w-2xl mx-auto">
-                    Nhập thu nhập của bạn và chọn phương pháp. Hệ thống sẽ tự động chia nhỏ số tiền vào các "lọ" tài chính.
-                </p>
-            </div>
-
-            <div class="grid grid-cols-1 lg:grid-cols-12 gap-8">
-                <div class="lg:col-span-5 space-y-6">
-                    <div class="bg-white p-6 rounded-2xl shadow-soft border border-slate-100 relative overflow-hidden group">
-                        <div class="absolute top-0 left-0 w-1 h-full bg-primary"></div>
-                        <label class="block text-sm font-semibold text-slate-700 mb-2 uppercase tracking-wide">Thu nhập hàng tháng</label>
-                        <div class="relative">
-                            <input type="number" id="incomeInput" value="4000000" step="100000" 
-                                class="block w-full text-3xl font-bold text-slate-900 bg-transparent border-b-2 border-slate-200 focus:border-primary focus:outline-none py-2 pl-0 pr-12 transition-colors placeholder-slate-300">
-                            <span class="absolute right-0 bottom-3 text-slate-400 font-medium text-lg">VNĐ</span>
-                        </div>
-                        <p class="text-xs text-slate-400 mt-3 flex items-center gap-1">
-                            <svg class="w-4 h-4" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13 16h-1v-4h-1m1-4h.01M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path></svg>
-                            Bao gồm trợ cấp và làm thêm
-                        </p>
-                    </div>
-
-                    <div class="bg-white p-1 rounded-xl shadow-sm border border-slate-200 flex relative">
-                        <button id="btn-503020" onclick="switchMethod('503020')" class="flex-1 py-3 px-4 rounded-lg text-sm font-bold transition-all-300 flex items-center justify-center gap-2 bg-indigo-50 text-primary shadow-sm ring-1 ring-black/5">
-                            <span>⚖️ 50/30/20</span>
-                        </button>
-                        <button id="btn-6jars" onclick="switchMethod('6jars')" class="flex-1 py-3 px-4 rounded-lg text-sm font-medium text-slate-500 hover:text-slate-700 transition-all-300 flex items-center justify-center gap-2">
-                            <span>🏺 6 Chiếc Lọ</span>
-                        </button>
-                    </div>
-
-                    <div id="method-description" class="bg-blue-50/50 p-6 rounded-2xl border border-blue-100 text-slate-700 text-sm leading-relaxed backdrop-blur-sm">
-                        </div>
-                </div>
-
-                <div class="lg:col-span-7 bg-white rounded-3xl shadow-soft border border-slate-100 p-6 lg:p-8">
-                    <div class="flex flex-col md:flex-row gap-8 items-center h-full">
-                        <div class="w-full md:w-1/2 flex justify-center relative">
-                            <div class="chart-container" style="height: 280px;">
-                                <canvas id="budgetChart"></canvas>
-                            </div>
-                            <div class="absolute top-1/2 left-1/2 transform -translate-x-1/2 -translate-y-1/2 text-center pointer-events-none">
-                                <p class="text-xs text-slate-400 font-medium uppercase">Tổng cộng</p>
-                                <p id="center-total" class="text-lg font-bold text-slate-800">0đ</p>
-                            </div>
-                        </div>
-
-                        <div class="w-full md:w-1/2">
-                            <h3 class="font-bold text-slate-900 mb-4 flex items-center gap-2">
-                                <svg class="w-5 h-5 text-accent" fill="none" stroke="currentColor" viewBox="0 0 24 24"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M9 5H7a2 2 0 00-2 2v12a2 2 0 002 2h10a2 2 0 002-2V7a2 2 0 00-2-2h-2M9 5a2 2 0 002 2h2a2 2 0 002-2M9 5a2 2 0 012-2h2a2 2 0 012 2"></path></svg>
-                                Chi Tiết Phân Bổ
-                            </h3>
-                            <div id="breakdown-list" class="space-y-3 pr-2 custom-scrollbar overflow-y-auto max-h-[300px]">
-                                </div>
-                        </div>
-                    </div>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <section class="py-20 bg-white border-t border-slate-100">
-        <div class="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8">
-            <h2 class="text-2xl font-bold text-center text-slate-900 mb-12">Lời Khuyên Thực Tiễn</h2>
-            <div class="grid grid-cols-1 md:grid-cols-3 gap-8">
-                <div class="group p-8 rounded-2xl bg-slate-50 border border-slate-100 hover:bg-white hover:shadow-soft hover:border-indigo-100 transition-all-300">
-                    <div class="w-12 h-12 bg-indigo-100 text-primary rounded-xl flex items-center justify-center text-2xl mb-6 group-hover:scale-110 transition-transform">
-                        🏠
-                    </div>
-                    <h3 class="font-bold text-lg text-slate-800 mb-3">Tối ưu Chi phí Cố định</h3>
-                    <p class="text-sm text-slate-600 leading-relaxed">Chia sẻ tiền phòng, tự nấu ăn thay vì ăn ngoài. Những thay đổi nhỏ tạo ra khoản tiết kiệm lớn (đến 40%).</p>
-                </div>
-                <div class="group p-8 rounded-2xl bg-slate-50 border border-slate-100 hover:bg-white hover:shadow-soft hover:border-emerald-100 transition-all-300">
-                    <div class="w-12 h-12 bg-emerald-100 text-emerald-600 rounded-xl flex items-center justify-center text-2xl mb-6 group-hover:scale-110 transition-transform">
-                        📚
-                    </div>
-                    <h3 class="font-bold text-lg text-slate-800 mb-3">Tận dụng Nguồn lực</h3>
-                    <p class="text-sm text-slate-600 leading-relaxed">Thư viện trường, E-book, sách cũ từ anh chị khóa trên. Đừng quên săn học bổng hỗ trợ.</p>
-                </div>
-                <div class="group p-8 rounded-2xl bg-slate-50 border border-slate-100 hover:bg-white hover:shadow-soft hover:border-orange-100 transition-all-300">
-                    <div class="w-12 h-12 bg-orange-100 text-orange-600 rounded-xl flex items-center justify-center text-2xl mb-6 group-hover:scale-110 transition-transform">
-                        ⏳
-                    </div>
-                    <h3 class="font-bold text-lg text-slate-800 mb-3">Quy tắc 24 Giờ</h3>
-                    <p class="text-sm text-slate-600 leading-relaxed">Muốn mua gì ngoài kế hoạch? Hãy đợi 24h. Cảm xúc nhất thời sẽ qua đi và ví tiền của bạn được an toàn.</p>
-                </div>
-            </div>
-        </div>
-    </section>
-
-    <footer class="bg-slate-900 text-slate-300 py-12 border-t border-slate-800">
-        <div class="max-w-7xl mx-auto px-4 text-center">
-            <div class="inline-flex items-center justify-center w-12 h-12 rounded-full bg-slate-800 mb-6 text-white font-bold">N5</div>
-            <p class="font-medium text-lg text-white mb-2">Nhóm 5 - Lớp DCT25A</p>
-            <p class="text-sm opacity-60">Đại Học Phạm Văn Đồng</p>
-            <div class="mt-8 pt-8 border-t border-slate-800 text-xs text-slate-500">
-                &copy; Thành An - Nhóm 5 - Lớp DCT25A
-            </div>
-        </div>
-    </footer>
-
-    <script>
-        // State
-        const state = {
-            income: 4000000,
-            method: '503020',
-            chartInstance: null
-        };
-
-        // Data Definitions
-        const methodsData = {
-            '503020': {
-                name: "Quy tắc 50/30/20",
-                desc: "Phương pháp kinh điển giúp cân bằng cuộc sống. <b>50%</b> cho nhu cầu thiết yếu, <b>30%</b> cho sở thích cá nhân, và <b>20%</b> cho tương lai.",
-                categories: [
-                    { id: 'needs', label: 'Thiết yếu', percent: 50, color: '#4F46E5', bg: 'bg-indigo-50', text: 'text-indigo-700' },
-                    { id: 'wants', label: 'Mong muốn', percent: 30, color: '#F43F5E', bg: 'bg-rose-50', text: 'text-rose-700' },
-                    { id: 'savings', label: 'Tiết kiệm', percent: 20, color: '#10B981', bg: 'bg-emerald-50', text: 'text-emerald-700' }
-                ]
-            },
-            '6jars': {
-                name: "Phương pháp 6 Chiếc Lọ",
-                desc: "Hệ thống quản lý tài chính của T. Harv Eker, chia thu nhập thành 6 quỹ riêng biệt để đảm bảo phát triển toàn diện bản thân.",
-                categories: [
-                    { id: 'nec', label: 'Thiết yếu (NEC)', percent: 55, color: '#4F46E5', bg: 'bg-indigo-50', text: 'text-indigo-700' },
-                    { id: 'lts', label: 'Dài hạn (LTSS)', percent: 10, color: '#10B981', bg: 'bg-emerald-50', text: 'text-emerald-700' },
-                    { id: 'edu', label: 'Giáo dục (EDU)', percent: 10, color: '#0EA5E9', bg: 'bg-sky-50', text: 'text-sky-700' },
-                    { id: 'play', label: 'Hưởng thụ (PLAY)', percent: 10, color: '#F43F5E', bg: 'bg-rose-50', text: 'text-rose-700' },
-                    { id: 'ffa', label: 'Đầu tư (FFA)', percent: 10, color: '#F59E0B', bg: 'bg-amber-50', text: 'text-amber-700' },
-                    { id: 'give', label: 'Cho đi (GIVE)', percent: 5, color: '#8B5CF6', bg: 'bg-violet-50', text: 'text-violet-700' }
-                ]
-            }
-        };
-
-        // Utilities
-        const formatCurrency = (amount) => new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(amount);
-        const scrollToSection = (id) => document.getElementById(id).scrollIntoView({ behavior: 'smooth' });
-
-        // Logic
-        function switchMethod(methodId) {
-            state.method = methodId;
+        categories.forEach(cat => {
+            expensesData[cat.id] = [];
             
-            // Toggle Button Styles
-            const btn50 = document.getElementById('btn-503020');
-            const btn6 = document.getElementById('btn-6jars');
+            const card = document.createElement("div");
+            card.className = "budget-card";
+            card.id = `card-${cat.id}`;
             
-            const activeClass = "bg-indigo-50 text-primary shadow-sm ring-1 ring-black/5 font-bold".split(" ");
-            const inactiveClass = "text-slate-500 hover:text-slate-700 font-medium".split(" ");
-
-            if (methodId === '503020') {
-                btn50.classList.add(...activeClass);
-                btn50.classList.remove(...inactiveClass);
-                btn6.classList.remove(...activeClass);
-                btn6.classList.add(...inactiveClass);
-            } else {
-                btn6.classList.add(...activeClass);
-                btn6.classList.remove(...inactiveClass);
-                btn50.classList.remove(...activeClass);
-                btn50.classList.add(...inactiveClass);
-            }
-
-            updateCalculation();
-        }
-
-        function updateCalculation() {
-            const currentMethod = methodsData[state.method];
-            const income = state.income;
-
-            // Update Text
-            document.getElementById('method-description').innerHTML = `<strong class="text-primary">${currentMethod.name}:</strong> ${currentMethod.desc}`;
-            document.getElementById('center-total').innerText = formatCurrency(income);
-
-            // Calculate & Render List
-            const listEl = document.getElementById('breakdown-list');
-            listEl.innerHTML = '';
-            
-            const chartLabels = [];
-            const chartData = [];
-            const chartColors = [];
-
-            currentMethod.categories.forEach(cat => {
-                const amount = income * (cat.percent / 100);
-                chartLabels.push(cat.label);
-                chartData.push(amount);
-                chartColors.push(cat.color);
-
-                const item = document.createElement('div');
-                item.className = 'flex justify-between items-center p-3 rounded-lg hover:bg-slate-50 transition-colors border border-transparent hover:border-slate-100';
-                item.innerHTML = `
-                    <div class="flex items-center gap-3">
-                        <div class="w-10 h-10 rounded-full ${cat.bg} ${cat.text} flex items-center justify-center font-bold text-xs">
-                            ${cat.percent}%
-                        </div>
-                        <span class="font-medium text-slate-700">${cat.label}</span>
+            card.innerHTML = `
+                <div class="card-header">
+                    <div class="card-title-wrapper">
+                        <div class="category-icon"><i class="${cat.icon}"></i></div>
+                        <h3>${cat.name}</h3>
                     </div>
-                    <span class="font-bold text-slate-800">${formatCurrency(amount)}</span>
-                `;
-                listEl.appendChild(item);
-            });
-
-            updateChart(chartLabels, chartData, chartColors);
-        }
-
-        function updateChart(labels, data, colors) {
-            const ctx = document.getElementById('budgetChart').getContext('2d');
-            
-            if (state.chartInstance) {
-                state.chartInstance.destroy();
-            }
-
-            state.chartInstance = new Chart(ctx, {
-                type: 'doughnut',
-                data: {
-                    labels: labels,
-                    datasets: [{
-                        data: data,
-                        backgroundColor: colors,
-                        hoverOffset: 8,
-                        borderWidth: 2,
-                        borderColor: '#ffffff'
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    maintainAspectRatio: false,
-                    cutout: '75%', // Thinner ring
-                    plugins: {
-                        legend: { display: false },
-                        tooltip: {
-                            backgroundColor: 'rgba(255, 255, 255, 0.9)',
-                            titleColor: '#1e293b',
-                            bodyColor: '#475569',
-                            borderColor: '#e2e8f0',
-                            borderWidth: 1,
-                            padding: 12,
-                            cornerRadius: 8,
-                            callbacks: {
-                                label: function(context) {
-                                    return ' ' + new Intl.NumberFormat('vi-VN', { style: 'currency', currency: 'VND' }).format(context.parsed);
-                                }
-                            }
-                        }
-                    }
-                }
-            });
-        }
-
-        function initRealityChart() {
-            const ctx = document.getElementById('realityChart');
-            if(!ctx) return;
-            
-            new Chart(ctx.getContext('2d'), {
-                type: 'bar',
-                data: {
-                    labels: ['Ngẫu hứng', 'Tụ tập', 'Không ghi chép', 'Phát sinh', 'Đầu tư sai'],
-                    datasets: [{
-                        label: '% Sinh viên',
-                        data: [75, 65, 60, 45, 15],
-                        backgroundColor: [
-                            'rgba(244, 63, 94, 0.8)',
-                            'rgba(249, 115, 22, 0.8)',
-                            'rgba(79, 70, 229, 0.8)',
-                            'rgba(16, 185, 129, 0.8)',
-                            'rgba(139, 92, 246, 0.8)'
-                        ],
-                        borderRadius: 6,
-                    }]
-                },
-                options: {
-                    responsive: true,
-                    plugins: { legend: { display: false } },
-                    scales: {
-                        y: { beginAtZero: true, grid: { borderDash: [2, 4] } },
-                        x: { grid: { display: false } }
-                    }
-                }
-            });
-        }
-
-        // Init
-        document.addEventListener('DOMContentLoaded', () => {
-            initRealityChart();
-            updateCalculation();
-            
-            document.getElementById('incomeInput').addEventListener('input', (e) => {
-                const val = parseInt(e.target.value);
-                if (!isNaN(val) && val > 0) {
-                    state.income = val;
-                    updateCalculation();
-                }
-            });
+                    <div class="limit-info">Hạn mức:<span class="limit-amount" id="limit-${cat.id}">0</span></div>
+                </div>
+                <ul class="expense-list" id="list-${cat.id}"></ul>
+                <button class="btn-add" onclick="addExpenseItem('${cat.id}')"><i class="fa-solid fa-plus"></i> Thêm khoản chi</button>
+                <div class="card-footer">
+                    <div class="total-row">
+                        <span>Đã chi tiêu:</span>
+                        <span id="spent-${cat.id}">0 đ</span>
+                    </div>
+                    <div class="status-msg" id="status-${cat.id}"></div>
+                </div>
+            `;
+            container.appendChild(card);
         });
-    </script>
+        
+        calculateBudget();
+    }
+
+    function calculateBudget() {
+        const incomeInput = document.getElementById("totalIncome").value;
+        const income = parseFloat(incomeInput) || 0;
+        const categories = methods[currentMethod];
+
+        categories.forEach(cat => {
+            const limit = income * cat.percent;
+            document.getElementById(`limit-${cat.id}`).innerText = limit.toLocaleString('vi-VN') + ' đ';
+
+            let totalSpent = 0;
+            if (expensesData[cat.id]) {
+                expensesData[cat.id].forEach(item => totalSpent += item.cost);
+            }
+
+            document.getElementById(`spent-${cat.id}`).innerText = totalSpent.toLocaleString('vi-VN') + " đ";
+
+            const card = document.getElementById(`card-${cat.id}`);
+            const statusMsg = document.getElementById(`status-${cat.id}`);
+
+            // Logic Màu sắc: Xanh (Thừa tiền) vs Đỏ (Thiếu tiền)
+            if (income > 0) {
+                if (totalSpent > limit) {
+                    // Vượt quá -> Đỏ
+                    card.classList.add("warning");
+                    card.classList.remove("success");
+                    const over = totalSpent - limit;
+                    statusMsg.innerHTML = `<span class="warning-text"><i class="fa-solid fa-triangle-exclamation"></i> Vượt quá: ${over.toLocaleString('vi-VN')} đ!</span>`;
+                } else {
+                    // Chưa vượt quá -> Xanh lá
+                    card.classList.remove("warning");
+                    card.classList.add("success");
+                    const remain = limit - totalSpent;
+                    statusMsg.innerHTML = `<span class="success-text"><i class="fa-solid fa-check-circle"></i> Còn dư: ${remain.toLocaleString('vi-VN')} đ</span>`;
+                }
+            } else {
+                // Chưa nhập thu nhập -> Xóa các class màu
+                card.classList.remove("warning");
+                card.classList.remove("success");
+                statusMsg.innerHTML = "";
+            }
+        });
+    }
+
+    function addExpenseItem(categoryId) {
+        const list = document.getElementById(`list-${categoryId}`);
+        const li = document.createElement("li");
+        li.className = "expense-item";
+        
+        const nameInput = document.createElement("input");
+        nameInput.type = "text";
+        nameInput.placeholder = "Tên khoản chi...";
+        
+        const costInput = document.createElement("input");
+        costInput.type = "number";
+        costInput.placeholder = "Số tiền...";
+        
+        const updateFunc = function() {
+            updateExpensesData(categoryId, li, nameInput.value, costInput.value);
+        };
+
+        costInput.oninput = updateFunc;
+        nameInput.oninput = updateFunc;
+        
+        setTimeout(() => nameInput.focus(), 100);
+
+        li.appendChild(nameInput);
+        li.appendChild(costInput);
+        list.appendChild(li);
+        list.scrollTop = list.scrollHeight;
+        
+        expensesData[categoryId].push({ el: li, name: "", cost: 0 });
+    }
+
+    function updateExpensesData(categoryId, element, name, cost) {
+        const costValue = parseFloat(cost) || 0;
+        const item = expensesData[categoryId].find(x => x.el === element);
+        if (item) {
+            item.name = name;
+            item.cost = costValue;
+        }
+        calculateBudget();
+    }
+
+    window.onload = init;
+
+</script>
+
 </body>
 </html>
 
