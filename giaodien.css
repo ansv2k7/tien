@@ -1,0 +1,74 @@
+@import url('https://fonts.googleapis.com/css2?family=Be+Vietnam+Pro:wght@400;500;600;700&display=swap');
+
+:root {
+  --nebula-purple: #2457d6;
+  --nebula-blue: #2457d6;
+  --nebula-pink: #b4235f;
+  --nebula-cyan: #1d4fc4;
+  --nebula-gold: #172033;
+  --star-white: #172033;
+  --text-main: #2b3448;
+  --text-dim: #5b6478;
+  --glass-bg: #f7f8fa;
+  --glass-border: #dfe3ea;
+  --success: #087a55;
+  --danger: #c8283f;
+  --card-shadow: 0 1px 2px rgba(23,32,51,.06);
+}
+
+/* Nền và chữ */
+#stars-canvas, .nebula { display: none; }
+body { background: #f5f6f8; font-family: 'Be Vietnam Pro', system-ui, sans-serif; line-height: 1.5; }
+body *:not(.bucket-icon):not(.logo-icon):not(.logo-mark) { font-family: 'Be Vietnam Pro', system-ui, sans-serif !important; letter-spacing: normal !important; text-transform: none !important; }
+input, .expense-amt, .s-val, .sp-val, .total-val, .bucket-alloc { font-variant-numeric: tabular-nums; }
+
+/* Bỏ hiệu ứng phát sáng, chữ chuyển màu */
+.logo-icon, .logo-mark, .bucket-icon { filter: none !important; animation: none !important; }
+.login-logo h1, .header-brand h1, .income-display .total-val, footer span {
+  background: none; -webkit-text-fill-color: currentColor; color: var(--star-white);
+}
+
+/* Các khung */
+.login-card, .income-card, .overview-card, .bucket-card, .tips-card {
+  background: #fff; border: 1px solid var(--glass-border); border-radius: 12px;
+  box-shadow: var(--card-shadow); backdrop-filter: none;
+}
+.bucket-card:hover { transform: none; box-shadow: 0 4px 16px rgba(23,32,51,.08); }
+.bucket-card::before { border-radius: 0; }
+.bucket-alloc { color: var(--star-white) !important; font-size: 16px; white-space: nowrap; }
+.bucket-name { font-size: 15px; }
+header { border-bottom: 1px solid var(--glass-border); margin-bottom: 24px; padding: 20px 0; }
+
+/* Ô nhập */
+.form-group input, .income-input, .exp-name-input, .exp-amt-input {
+  background: #fff; border: 1px solid #c5ccd8; border-radius: 8px; color: var(--star-white);
+}
+.form-group input:focus, .income-input:focus, .exp-name-input:focus, .exp-amt-input:focus {
+  background: #fff; border-color: var(--nebula-blue); box-shadow: 0 0 0 3px rgba(36,87,214,.18);
+}
+
+/* Nút và tab */
+.btn-login, .btn-add-exp, .currency-badge { background: var(--nebula-blue); border-radius: 8px; }
+.btn-login:hover, .btn-add-exp:hover { background: #1b45ad; transform: none; box-shadow: none; }
+button:focus-visible { outline: 3px solid #8aa8f0; outline-offset: 2px; }
+.btn-logout { background: #fff; border-color: var(--glass-border); }
+.btn-logout:hover { background: #fdf0f2; }
+.btn-del { color: #8a92a3; }
+.user-badge { background: #fff; }
+.user-dot { box-shadow: none; animation: none; }
+.method-tabs { background: #e9ecf1; padding: 4px; gap: 4px; border-radius: 12px; }
+.method-tab { border: 0; background: transparent; border-radius: 9px; padding: 12px; font-size: 14px; }
+.method-tab::before { display: none; }
+.method-tab.active { background: #fff; color: var(--nebula-blue); box-shadow: 0 1px 4px rgba(23,32,51,.14); }
+
+/* Danh sách, thanh tiến độ, thông báo */
+.progress-track { background: #e9ecf1; }
+.progress-fill::after { display: none; }
+.expense-item, .expense-item:hover { background: #f7f8fa; border-color: #e9ecf1; }
+.expense-item.over-budget { background: #fdf0f2; border-color: #f0b8c1; }
+.over-tag { animation: none; }
+.bucket-summary { border-top-color: #e9ecf1; gap: 8px; }
+.stat-pill { border-radius: 10px; }
+.tips-list li { background: #f7f8fa; border-color: var(--glass-border); }
+.tips-card h4 { font-size: 14px; }
+.toast { background: #fff; box-shadow: 0 8px 24px rgba(23,32,51,.16); }
